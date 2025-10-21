@@ -1,0 +1,8 @@
+# Folder dependensi (wajib)
+node_modules
+
+# File rahasia (wajib)
+.env
+
+# File log
+npm-debug.log
