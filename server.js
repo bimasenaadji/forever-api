@@ -33,13 +33,15 @@ app.use("/api/orders", orderRoutes);
 // Endpoint User
 app.use("/api/users", userRoutes);
 
+const HOST = process.env.NODE_ENV === "production" ? "0.0.0.0" : "localhost";
+
 // Koneksi ke MongoDB
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     console.log("Terhubung ke MongoDB");
-    app.listen(process.env.PORT || 5000, () => {
-      console.log(`Server berjalan di http://localhost:${process.env.PORT}`);
+    app.listen(process.env.PORT || 5000, HOST, () => {
+      console.log(`Server berjalan di http://${HOST}:${process.env.PORT}`);
     });
   })
   .catch((err) => {
