@@ -6,9 +6,36 @@ const createOrder = async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
 
-    const { shippingAddress } = req.body;
+    const { shippingAddress, paymentMethod } = req.body;
     if (!shippingAddress) {
       return res.status(400).json({ message: "Shipping address is required" });
+    }
+
+    if (
+      !shippingAddress.firstName ||
+      !shippingAddress.lastName ||
+      !shippingAddress.email ||
+      !shippingAddress.phone ||
+      !shippingAddress.addressLine1 ||
+      !shippingAddress.city ||
+      !shippingAddress.state ||
+      !shippingAddress.zipCode ||
+      !shippingAddress.country
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Detail alamat pengiriman tidak lengkap" });
+    }
+
+    if (!paymentMethod) {
+      return res
+        .status(400)
+        .json({ message: "Metode pembayaran harus dipilih" });
+    }
+
+    const validPaymentMethods = ["stripe", "razorpay", "cod"];
+    if (!validPaymentMethods.includes(paymentMethod)) {
+      return res.status(400).json({ message: "Metode pembayaran tidak valid" });
     }
 
     const cart = await Cart.findOne({ user: userId }).populate("items.product");
@@ -28,6 +55,7 @@ const createOrder = async (req, res) => {
         name: item.product.name,
         quantity: item.quantity,
         price: item.product.price,
+        size: item.size,
       };
     });
 
@@ -36,6 +64,7 @@ const createOrder = async (req, res) => {
       products: orderItems,
       totalAmount: totalAmount,
       shippingAddress: shippingAddress,
+      paymentMethod: paymentMethod,
       status: "pending",
     });
 
@@ -52,7 +81,9 @@ const createOrder = async (req, res) => {
 const getUserOrders = async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
-    const orders = await Order.find({ user: userId });
+    const orders = await Order.find({ user: userId }).populate(
+      "products.productId"
+    );
     res.status(200).json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message });
