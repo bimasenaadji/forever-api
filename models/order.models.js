@@ -30,6 +30,10 @@ const OrderSchema = new Schema(
           type: Number,
           required: true,
         },
+        size: {
+          type: String,
+          required: true,
+        },
       },
     ],
     totalAmount: {
@@ -37,9 +41,27 @@ const OrderSchema = new Schema(
       required: true,
     },
     shippingAddress: {
-      street: { type: String, required: true },
+      firstName: { type: String, required: true },
+      lastName: { type: String, required: true },
+      email: { type: String, required: true },
+      phone: { type: String, required: true },
+      addressLine1: { type: String, required: true },
+      addressLine2: { type: String },
       city: { type: String, required: true },
-      postalCode: { type: String, required: true },
+      state: { type: String, required: true },
+      zipCode: { type: String, required: true },
+      country: { type: String, required: true },
+    },
+    paymentMethod: {
+      type: String,
+      required: true,
+      enum: ["stripe", "razorpay", "cod"],
+    },
+    paymentResult: {
+      id: String,
+      status: String,
+      update_time: String,
+      email_address: String,
     },
     status: {
       type: String,
@@ -49,6 +71,9 @@ const OrderSchema = new Schema(
   },
   { timestamps: true }
 );
+
+OrderSchema.index({ user: 1 });
+OrderSchema.index({ status: 1 });
 
 const Order = mongoose.model("Order", OrderSchema);
 module.exports = Order;
