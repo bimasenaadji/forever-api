@@ -22,6 +22,10 @@ const UserSchema = new Schema(
       enum: ["customer", "admin"],
       default: "customer",
     },
+    avatarUrl: {
+      type: String,
+      default: "https://i.pravatar.cc/150",
+    },
   },
   { timestamps: true }
 );
